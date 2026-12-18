@@ -184,7 +184,7 @@ func extractClientIdPrefix(authorizationRequestParams: [String:Any]) throws -> S
     try validateAttribute(AuthorizationRequestFieldConstants.clientId, values: authorizationRequestParams)
     let clientId = authorizationRequestParams[AuthorizationRequestFieldConstants.clientId] as? String ?? ""
     
-    let components = clientId.split(separator: ":", maxSplits: 1)
+    let components = clientId.split(separator: ":", maxSplits: 1, omittingEmptySubsequences: false)
         
     if components.count > 1 {
         let prefix = String(components[0])

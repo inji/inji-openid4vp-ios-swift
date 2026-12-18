@@ -45,6 +45,9 @@ struct JWSHandler {
 
     static func extractDataJsonFromJws(jws: String, jwsPart: JWSPart) throws -> [String:Any] {
         let components = jws.split(separator: ".")
+        guard components.indices.contains(jwsPart.rawValue) else {
+            throw InvalidData(message: "Invalid JWS: \(jwsPart) part is missing", className: JWSHandler.className)
+        }
         let payload = String(components[jwsPart.rawValue])
         return try Base64Decoder.decodeBase64ToJSON(payload)
     }

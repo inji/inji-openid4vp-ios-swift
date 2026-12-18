@@ -362,16 +362,27 @@ final class DCQLQueryTests: XCTestCase {
         let testCases: [(format: String, meta: String, expectedMessage: String)] = [
             (format: "mso_mdoc", meta: #"{ "doctype_value": null }"#, expectedMessage: "meta.doctype_value must not be null"),
             (format: "dc+sd-jwt", meta: #"{ "vct_values": null }"#, expectedMessage: "meta.vct_values must not be null"),
-            (format: "ldp_vc", meta: #"{ "type_values": null }"#, expectedMessage: "meta.type_values must not be null"),
-            (
-                format: "mso_mdoc",
-                meta: #"{ "doctype_value": "org.iso.18013.5.1.mDL", "vct_values": null }"#,
-                expectedMessage: "meta.vct_values must not be null"
-            )
+            (format: "ldp_vc", meta: #"{ "type_values": null }"#, expectedMessage: "meta.type_values must not be null")
         ]
 
         for testCase in testCases {
             assertMetaIsRejected(format: testCase.format, meta: testCase.meta, expectedMessage: testCase.expectedMessage)
+        }
+    }
+
+    func testIgnoresANullMetaKeyThatBelongsToAnotherFormat() {
+        let testCases: [(format: String, meta: String)] = [
+            (format: "mso_mdoc", meta: #"{ "doctype_value": "org.iso.18013.5.1.mDL", "vct_values": null }"#),
+            (format: "dc+sd-jwt", meta: #"{ "vct_values": ["https://example.com/employee"], "doctype_value": null }"#),
+            (format: "ldp_vc", meta: #"{ "type_values": [["VerifiableCredential", "IDCredential"]], "vct_values": null }"#),
+            (format: "jwt_vc_json", meta: #"{ "vct_values": null }"#)
+        ]
+
+        for testCase in testCases {
+            let json = """
+            { "id": "cred1", "format": "\(testCase.format)", "meta": \(testCase.meta) }
+            """
+            XCTAssertNoThrow(try decode(CredentialQuery.self, from: json).validate(), "\(testCase.format) \(testCase.meta)")
         }
     }
 

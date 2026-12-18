@@ -64,4 +64,22 @@ final class JWSHandlerTests: XCTestCase {
             )
         }
     }
+
+    func testExtractDataJsonFromJwsThrowsInsteadOfCrashingWhenTheRequestedPartIsMissing() {
+        let testCases: [(jws: String, jwsPart: JWSPart)] = [
+            (jws: ".", jwsPart: .header),
+            (jws: "..", jwsPart: .payload),
+            (jws: "eyJhbGciOiJFUzI1NiJ9", jwsPart: .payload)
+        ]
+
+        for testCase in testCases {
+            XCTAssertThrowsError(try JWSHandler.extractDataJsonFromJws(jws: testCase.jws, jwsPart: testCase.jwsPart), testCase.jws) { error in
+                assertOpenID4VPException(
+                    error,
+                    expectedMessage: "Invalid JWS: \(testCase.jwsPart) part is missing",
+                    expectedCode: OpenID4VPErrorCodes.invalidRequest
+                )
+            }
+        }
+    }
 }

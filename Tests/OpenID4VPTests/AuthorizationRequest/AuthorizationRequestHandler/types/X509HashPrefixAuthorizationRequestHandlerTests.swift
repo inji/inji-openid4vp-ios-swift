@@ -154,6 +154,10 @@ class X509HashPrefixAuthorizationRequestHandlerTests: XCTestCase {
         await assertRequestObjectRejected(signedRequestObject(), expectedMessage: "request_object_signing_alg is not supported by wallet")
     }
 
+    func testShouldRejectARequestByValueThatIsNotACompactJws() async {
+        await assertRequestObjectRejected(".", expectedMessage: "JWS header extraction failed: Invalid JWS: header part is missing")
+    }
+
     func testShouldRejectTheRequestWhenX5cIsMissingOrEmpty() async {
         var headerWithoutX5c = X509HashTestData.requestObjectHeader(verifier)
         headerWithoutX5c.removeValue(forKey: "x5c")
