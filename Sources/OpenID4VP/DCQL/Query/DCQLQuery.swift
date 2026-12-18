@@ -81,7 +81,6 @@ public struct CredentialQuery: Codable {
     private static let doctypeValueKey = "doctype_value"
     private static let vctValuesKey = "vct_values"
     private static let typeValuesKey = "type_values"
-    private static let requiredMetaKeys = [doctypeValueKey, vctValuesKey, typeValuesKey]
 
     enum CodingKeys: String, CodingKey {
         case id
@@ -217,12 +216,21 @@ public struct CredentialQuery: Codable {
             return
         }
 
-        if let nullKey = CredentialQuery.requiredMetaKeys.first(where: { meta[$0]?.isNull == true }) {
-            throw InvalidData(message: "meta.\(nullKey) must not be null", className: className)
-        }
-
         guard let formatType = FormatType.fromValue(format) else {
             return
+        }
+
+        let requiredMetaKey: String
+        switch formatType {
+        case .mso_mdoc:
+            requiredMetaKey = CredentialQuery.doctypeValueKey
+        case .vc_sd_jwt, .dc_sd_jwt:
+            requiredMetaKey = CredentialQuery.vctValuesKey
+        case .ldp_vc:
+            requiredMetaKey = CredentialQuery.typeValuesKey
+        }
+        if meta[requiredMetaKey]?.isNull == true {
+            throw InvalidData(message: "meta.\(requiredMetaKey) must not be null", className: className)
         }
 
         switch formatType {

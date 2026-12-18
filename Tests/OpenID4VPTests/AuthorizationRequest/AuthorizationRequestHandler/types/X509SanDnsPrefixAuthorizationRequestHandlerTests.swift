@@ -228,6 +228,10 @@ class X509SanDnsPrefixAuthorizationRequestHandlerTests: XCTestCase {
         }
     }
 
+    func testShouldRejectARequestByValueThatIsNotACompactJws() async {
+        await assertRequestObjectRejected(".", expectedMessage: "JWS header extraction failed: Invalid JWS: header part is missing")
+    }
+
     func testShouldRejectAnUnsignedRequest() async {
         await XCTAssertAsyncThrowsError(
             try await createHandler([AuthorizationRequestFieldConstants.clientId: verifierClientId]).handle()

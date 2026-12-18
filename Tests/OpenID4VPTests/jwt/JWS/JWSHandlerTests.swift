@@ -64,4 +64,31 @@ final class JWSHandlerTests: XCTestCase {
             )
         }
     }
+
+    func testExtractDataJsonFromJwsThrowsInsteadOfCrashingWhenTheRequestedPartIsMissing() {
+        let testCases: [(jws: String, jwsPart: JWSPart)] = [
+            (jws: ".", jwsPart: .header),
+            (jws: "..", jwsPart: .payload),
+            (jws: "eyJhbGciOiJFUzI1NiJ9", jwsPart: .payload),
+            (jws: ".e30.e30", jwsPart: .header),
+            (jws: "e30..e30", jwsPart: .payload)
+        ]
+
+        for testCase in testCases {
+            XCTAssertThrowsError(try JWSHandler.extractDataJsonFromJws(jws: testCase.jws, jwsPart: testCase.jwsPart), testCase.jws) { error in
+                assertOpenID4VPException(
+                    error,
+                    expectedMessage: "Invalid JWS: \(testCase.jwsPart) part is missing",
+                    expectedCode: OpenID4VPErrorCodes.invalidRequest
+                )
+            }
+        }
+    }
+
+    func testExtractDataJsonFromJwsReadsTheHeaderAndPayloadOfAJwsWithAnEmptySignature() throws {
+        let jws = "eyJhbGciOiJub25lIn0.eyJjbGllbnRfaWQiOiJ2ZXJpZmllciJ9."
+
+        XCTAssertEqual("none", try JWSHandler.extractDataJsonFromJws(jws: jws, jwsPart: .header)["alg"] as? String)
+        XCTAssertEqual("verifier", try JWSHandler.extractDataJsonFromJws(jws: jws, jwsPart: .payload)["client_id"] as? String)
+    }
 }
