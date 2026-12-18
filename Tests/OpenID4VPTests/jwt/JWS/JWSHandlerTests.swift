@@ -69,7 +69,9 @@ final class JWSHandlerTests: XCTestCase {
         let testCases: [(jws: String, jwsPart: JWSPart)] = [
             (jws: ".", jwsPart: .header),
             (jws: "..", jwsPart: .payload),
-            (jws: "eyJhbGciOiJFUzI1NiJ9", jwsPart: .payload)
+            (jws: "eyJhbGciOiJFUzI1NiJ9", jwsPart: .payload),
+            (jws: ".e30.e30", jwsPart: .header),
+            (jws: "e30..e30", jwsPart: .payload)
         ]
 
         for testCase in testCases {
@@ -81,5 +83,12 @@ final class JWSHandlerTests: XCTestCase {
                 )
             }
         }
+    }
+
+    func testExtractDataJsonFromJwsReadsTheHeaderAndPayloadOfAJwsWithAnEmptySignature() throws {
+        let jws = "eyJhbGciOiJub25lIn0.eyJjbGllbnRfaWQiOiJ2ZXJpZmllciJ9."
+
+        XCTAssertEqual("none", try JWSHandler.extractDataJsonFromJws(jws: jws, jwsPart: .header)["alg"] as? String)
+        XCTAssertEqual("verifier", try JWSHandler.extractDataJsonFromJws(jws: jws, jwsPart: .payload)["client_id"] as? String)
     }
 }

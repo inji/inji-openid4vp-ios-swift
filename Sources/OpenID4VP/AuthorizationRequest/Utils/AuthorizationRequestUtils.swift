@@ -199,7 +199,7 @@ func extractClientIdPrefix(authorizationRequestParams: [String:Any]) throws -> S
 }
 
 public func extractClientIdPartOnly(_ clientIdWithClientIdPrefixAttached: String) -> String {
-    let components = clientIdWithClientIdPrefixAttached.split(separator: ":", maxSplits: 1)
+    let components = clientIdWithClientIdPrefixAttached.split(separator: ":", maxSplits: 1, omittingEmptySubsequences: false)
     if components.count > 1 {
         let clientIdPrefix = String(components[0])
         // DID client_id_prefix will have the client id itself with did prefix, example - did:example:123#1. So there will not be additional prefix stating client_id_prefix for Spec version Draft 23

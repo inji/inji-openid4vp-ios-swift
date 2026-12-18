@@ -151,6 +151,7 @@ class AuthorizationRequestUtilsTests : XCTestCase {
                 try extractClientIdPrefix(authorizationRequestParams: [AuthorizationRequestFieldConstants.clientId: testCase.clientId]),
                 testCase.clientId
             )
+            XCTAssertEqual("", extractClientIdPartOnly(testCase.clientId), testCase.clientId)
         }
         XCTAssertEqual("pre-registered", try extractClientIdPrefix(authorizationRequestParams: [AuthorizationRequestFieldConstants.clientId: "unknown-prefix:"]))
     }
