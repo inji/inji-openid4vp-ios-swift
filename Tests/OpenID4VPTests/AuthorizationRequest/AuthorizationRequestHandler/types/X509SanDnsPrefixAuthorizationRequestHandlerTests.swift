@@ -100,15 +100,18 @@ class X509SanDnsPrefixAuthorizationRequestHandlerTests: XCTestCase {
         XCTAssertEqual(verifierClientId, authorizationRequest.clientId)
     }
 
-    func testShouldProcessADraft23RequestWithPresentationDefinition() async throws {
-        let authorizationRequest = try await createHandler(
-            requestByValue(signedRequestObject(payload: draft23RequestObjectPayload()))
-        ).handle()
+    func testShouldRejectADraft23StyleRequestWithPresentationDefinition() async {
+        var payload = requestObjectPayload()
+        payload.removeValue(forKey: AuthorizationRequestFieldConstants.dcqlQuery)
+        payload[AuthorizationRequestFieldConstants.presentationDefinition] = presentationDefinition
 
-        let presentationExchangeRequest = try XCTUnwrap(authorizationRequest as? AuthorizationPresentationExchangeRequest)
-        XCTAssertEqual("vp_presentation_definition", presentationExchangeRequest.presentationDefinition.id)
-        XCTAssertEqual(verifierClientId, authorizationRequest.clientId)
-        XCTAssertEqual(verifierDnsName, authorizationRequest.certIdentity?.verifiedDnsName)
+        await XCTAssertAsyncThrowsError(
+            try await createHandler(requestByValue(signedRequestObject(payload: payload))).handle()
+        ) { error in
+            assertOpenID4VPException(error,
+                                     expectedMessage: "Spec version identification from request parameters failed",
+                                     expectedCode: OpenID4VPErrorCodes.invalidRequest)
+        }
     }
 
     func testShouldSetTheCertIdentityFromTheLeafCertificate() async throws {
@@ -249,19 +252,6 @@ class X509SanDnsPrefixAuthorizationRequestHandlerTests: XCTestCase {
             try await createHandler(requestByValue(signedRequestObject(payload: payload))).handle()
         ) { error in
             XCTAssertTrue(error is MismatchingClientIDInRequest, "\(error)")
-        }
-    }
-
-    func testShouldRejectADraft23RequestWhoseResponseUriIsNotOnTheDnsName() async {
-        let payload = draft23RequestObjectPayload(responseUri: "https://attacker.com/response-uri")
-
-        await XCTAssertAsyncThrowsError(
-            try await createHandler(requestByValue(signedRequestObject(payload: payload))).handle()
-        ) { error in
-            assertOpenID4VPException(error,
-                                     expectedMessage: responseUriHostMismatchMessage("attacker.com"),
-                                     expectedCode: responseUriHostMismatchErrorCode)
-            XCTAssertEqual((error as? OpenID4VPException)?.notifyVerifier, false)
         }
     }
 
@@ -698,13 +688,6 @@ class X509SanDnsPrefixAuthorizationRequestHandlerTests: XCTestCase {
         responseUri: String = verifierResponseUri
     ) -> [String: Any] {
         return X509HashTestData.requestObjectPayload(clientId: clientId, walletNonce: walletNonce, responseUri: responseUri)
-    }
-
-    private func draft23RequestObjectPayload(responseUri: String = verifierResponseUri) -> [String: Any] {
-        var payload = requestObjectPayload(responseUri: responseUri)
-        payload.removeValue(forKey: AuthorizationRequestFieldConstants.dcqlQuery)
-        payload[AuthorizationRequestFieldConstants.presentationDefinition] = presentationDefinition
-        return payload
     }
 
     private func signedRequestObject(
