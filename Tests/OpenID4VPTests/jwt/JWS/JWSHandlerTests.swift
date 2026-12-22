@@ -65,11 +65,33 @@ final class JWSHandlerTests: XCTestCase {
         }
     }
 
+    func testExtractDataJsonFromJwsThrowsWhenTheJwsDoesNotHaveThreeParts() {
+        let testCases: [(jws: String, partCount: Int)] = [
+            (jws: "", partCount: 1),
+            (jws: "e30", partCount: 1),
+            (jws: ".", partCount: 2),
+            (jws: "e30.e30", partCount: 2),
+            (jws: "e30.e30.e30.e30", partCount: 4),
+            (jws: "e30..e30.e30", partCount: 4)
+        ]
+
+        for testCase in testCases {
+            for jwsPart in [JWSPart.header, .payload] {
+                XCTAssertThrowsError(try JWSHandler.extractDataJsonFromJws(jws: testCase.jws, jwsPart: jwsPart), testCase.jws) { error in
+                    assertOpenID4VPException(
+                        error,
+                        expectedMessage: "Invalid JWS: expected 3 parts but found \(testCase.partCount)",
+                        expectedCode: OpenID4VPErrorCodes.invalidRequest
+                    )
+                }
+            }
+        }
+    }
+
     func testExtractDataJsonFromJwsThrowsInsteadOfCrashingWhenTheRequestedPartIsMissing() {
         let testCases: [(jws: String, jwsPart: JWSPart)] = [
-            (jws: ".", jwsPart: .header),
+            (jws: "..", jwsPart: .header),
             (jws: "..", jwsPart: .payload),
-            (jws: "eyJhbGciOiJFUzI1NiJ9", jwsPart: .payload),
             (jws: ".e30.e30", jwsPart: .header),
             (jws: "e30..e30", jwsPart: .payload)
         ]
