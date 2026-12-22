@@ -155,7 +155,9 @@ class X509HashPrefixAuthorizationRequestHandlerTests: XCTestCase {
     }
 
     func testShouldRejectARequestByValueThatIsNotACompactJws() async {
-        await assertRequestObjectRejected(".", expectedMessage: "JWS header extraction failed: Invalid JWS: header part is missing")
+        await assertRequestObjectRejected(".", expectedMessage: "JWS header extraction failed: Invalid JWS: expected 3 parts but found 2")
+        await assertRequestObjectRejected("..", expectedMessage: "JWS header extraction failed: Invalid JWS: header part is missing")
+        await assertRequestObjectRejected("\(signedRequestObject()).extra", expectedMessage: "JWS header extraction failed: Invalid JWS: expected 3 parts but found 4")
     }
 
     func testShouldRejectTheRequestWhenX5cIsMissingOrEmpty() async {
