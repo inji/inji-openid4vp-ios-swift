@@ -22,6 +22,15 @@ class RedirectUriPrefixAuthorizationRequestHandler:  ClientIdPrefixBasedAuthoriz
         return ClientIdPrefix.redirectUri.rawValue
     }
     
+    override func validateClientId() throws {
+        guard !extractClientIdPartOnly(clientId).isEmpty else {
+            throw InvalidData(
+                message: "client_id must be \(ClientIdPrefix.redirectUri.rawValue):<redirect URI of the Verifier>",
+                className: className
+            )
+        }
+    }
+
     func isSignedRequestSupported() -> Bool {
         return false
     }

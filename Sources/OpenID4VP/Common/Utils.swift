@@ -242,7 +242,7 @@ func extractKeyReferenceAndAlg(fromMso msoMap: [CBOR: CBOR]) throws -> (keyRef: 
     let crv = try readCoseInt(crvItem)
     switch crv {
     case COSE_CRV_P256: return (keyRef, "ES256")
-    case COSE_CRV_ED25519: return (keyRef, "EdDSA")
+    case COSE_CRV_ED25519, COSE_CRV_ED448: return (keyRef, "EdDSA")
     default:
         throw InvalidData(message: "Unsupported crv \(crv)", className: "OpenID4VPUtils")
     }

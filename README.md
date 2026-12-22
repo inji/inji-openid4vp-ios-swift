@@ -61,7 +61,7 @@ Build OpenID4VP capabilities faster with a library designed to remove protocol c
 | — redirect_uri                                |     ✅     |      ✅      |                                                                                                                                                              |
 | — decentralized_identifier                    | ✅ (`did`) |      ✅      |                                                                                                                                                              |
 | — x509_hash                                   |     ❌     |      ✅      | Validated via the `x5c` certificate chain and `WalletConfig.verifierTrustAnchors` |
-| — x509_san_dns                                |     ✅     |      ✅      | Validated via the `x5c` certificate chain and `WalletConfig.verifierTrustAnchors`; `response_uri` must be on the client_id DNS name |
+| — x509_san_dns                                |     ❌     |      ✅      | Validated via the `x5c` certificate chain and `WalletConfig.verifierTrustAnchors`; `response_uri` must be on the client_id DNS name |
 | **Authorization Request Delivery**            |           |             | Per [RFC 9101](https://www.rfc-editor.org/info/rfc9101/#name-authorization-request)                                                                          |
 | — By value (signed request)                   |     ✅     |      ✅      |                                                                                                                                                              |
 | — By value (unsigned request)                 |     ✅     |      ✅      | Via URL-encoded parameters                                                                                                                                   |
@@ -165,7 +165,7 @@ When your wallet receives an authorization request, check for these parameters t
 
 ## Requirements
 
-- **Swift** 5.9 or later (see `Package.swift`)
+- **Swift** 6.1 or later (Xcode 16.3 or later), required by the pinned `swift-asn1` 1.7.x dependency (see `Package.swift`)
 - **iOS** 14.0 or later
 - **macOS** 12.0 or later
 
