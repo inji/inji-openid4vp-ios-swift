@@ -60,6 +60,10 @@ class X509SanDnsPrefixAuthorizationRequestHandler: ClientIdPrefixBasedAuthorizat
         return false
     }
 
+    func confirmSpecVersionIdentifiedFromRequest() -> Bool {
+        return specVersion == .v1
+    }
+
     func extractPublicKey(algorithm: String, jwsHeader: [String: Any]) async throws -> PublicKeyType {
         let certificateChainBytes = try extractX5cCertificateChainBytes(jwsHeader, className: className)
         let certificateChain = try parseX5cCertificateChain(certificateChainBytes, className: className)

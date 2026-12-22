@@ -363,6 +363,29 @@ class RedirectUriSchemeAuthRequestHandlerTests : XCTestCase {
         XCTAssertEqual(handler.createAuthorizationRequest().responseUri, "https://mock-verifier.com")
     }
 
+    func testThrowErrorWhenClientIdHasNoValueAfterTheRedirectUriPrefix() async {
+        for responseMode in ["direct_post", "iar-post"] {
+            let handler = RedirectUriPrefixAuthorizationRequestHandler(
+                clientId: "redirect_uri:",
+                specVersion: .v1,
+                authorizationRequestParameters: [
+                    AuthorizationRequestFieldConstants.clientId: "redirect_uri:",
+                    AuthorizationRequestFieldConstants.responseMode: responseMode
+                ],
+                walletConfig: walletConfig,
+                setResponseDispatchInfo: mockSetResponseDispatchInfo,
+                walletNonce: "mock-nonce",
+                networkManager: mockNetworkManager
+            )
+
+            await XCTAssertAsyncThrowsError(try await handler.handle(), "responseMode: \(responseMode)") { error in
+                assertOpenID4VPException(error,
+                                         expectedMessage: "client_id must be redirect_uri:<redirect URI of the Verifier>",
+                                         expectedCode: OpenID4VPErrorCodes.invalidRequest)
+            }
+        }
+    }
+
     func testValidateClientAuthenticity_responseUriEmpty_throwsInvalidInput() {
         let authorizationRequestParameters: [String: Any] = [
             AuthorizationRequestFieldConstants.clientId: "redirect_uri:https://mock-verifier.com",
